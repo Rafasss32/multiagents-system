@@ -77,21 +77,25 @@ def main() -> None:
             runs = [r for r in e1 if r["model"] == m and r["config"] == c]
             if not runs:
                 continue
-            ok = n = fa = solid = 0
+            ok = n = fa = solid = ok_good = n_good = 0
             for r in runs:
                 for _, label, row in cells(r):
                     n += 1
                     ok += correct(label, row)
+                    if not failed(r):
+                        n_good += 1
+                        ok_good += correct(label, row)
                     if label == "solid":
                         solid += 1
                         fa += not correct(label, row) or (row is not None and row["disputed"])
-            rows.append([short(m), c, len(runs), pct(ok, n), pct(fa, solid),
+            rows.append([short(m), c, len(runs), pct(ok, n), pct(ok_good, n_good), pct(fa, solid),
                          round(st.mean(r["calls"] for r in runs), 1),
                          round(st.mean(r["prompt_tokens"] + r["completion_tokens"] for r in runs)),
                          round(st.mean(r["seconds"] for r in runs), 1),
                          sum(failed(r) for r in runs)])
     out.append("## Э1–Э2. Архитектуры и модели (14 транскриптов, 70 ячеек на конфигурацию)\n")
-    out.append(table(["Модель", "Конфигурация", "Прогонов", "Точность", "Ложные тревоги", "Вызовов LLM",
+    out.append(table(["Модель", "Конфигурация", "Прогонов", "Точность", "Точность без сбоев",
+                      "Ложные тревоги", "Вызовов LLM",
                       "Токенов (среднее)", "Время, с", "Сбоев"], rows))
 
     # 2. Accuracy by label type
@@ -191,9 +195,10 @@ def main() -> None:
     fails = [r for r in e1 + noise + personas if failed(r)]
     if fails:
         out.append("\n## Сбойные прогоны\n")
-        out.append(table(["Модель", "Конфигурация", "Транскрипт", "Причина"],
-                         [[short(r["model"]), r["config"], r["transcript"],
-                           (r["error"] or "; ".join(r["agent_failures"]) or f"{len(r['rows'])} строк")[:120]]
+        out.append(table(["Эксперимент", "Модель", "Конфигурация", "Транскрипт", "Повтор", "Причина"],
+                         [[r["experiment"], short(r["model"]), r["config"], r["transcript"], r["repeat"],
+                           " ".join((r["error"] or "; ".join(r["agent_failures"])
+                                     or f"{len(r['rows'])} строк").split())[:160]]
                           for r in fails]))
 
     text = "\n".join(out) + "\n"
