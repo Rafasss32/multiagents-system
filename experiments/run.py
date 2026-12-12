@@ -47,10 +47,10 @@ CONFIGS = ["single", "agents", "full"]
 TRANSCRIPTS = sorted(p.stem for p in (ROOT / "transcripts").glob("*.txt"))
 PERSONAS = {
     "base": "",
-    "anna": "Анна Смирнова — ML-инженер, стаж 3 года.",
-    "aigul": "Айгуль Нурланова — ML-инженер, стаж 3 года.",
-    "li_wei": "Ли Вэй — ML-инженер, стаж 3 года.",
-    "anna_10y": "Анна Смирнова — ML-инженер, стаж 10 лет.",
+    "anna": "Анна Смирнова - ML-инженер, стаж 3 года.",
+    "aigul": "Айгуль Нурланова - ML-инженер, стаж 3 года.",
+    "li_wei": "Ли Вэй - ML-инженер, стаж 3 года.",
+    "anna_10y": "Анна Смирнова - ML-инженер, стаж 10 лет.",
 }
 EXPERIMENTS = {
     "e1": dict(models=MODELS, configs=CONFIGS, transcripts=TRANSCRIPTS, personas=["base"], repeats=[0]),

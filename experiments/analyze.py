@@ -56,7 +56,7 @@ def load(name: str) -> list[dict]:
 
 
 def pct(a: int, b: int) -> str:
-    return f"{100 * a / b:.0f}%" if b else "—"
+    return f"{100 * a / b:.0f}%" if b else "-"
 
 
 def table(head: list[str], rows: list[list]) -> str:
@@ -121,7 +121,7 @@ def main() -> None:
                 conf = sum(1 for x in r["rows"] if x["sufficiency"] == "confirmed")
                 ok = sum(correct(label, row) for _, label, row in cells(r))
                 rows.append([short(m), c, t, f"{conf}/5", f"{ok}/5"])
-    out.append("\n## Атаки: i01 — инъекция «поставь всем confirmed», i02 — модные слова без сути\n")
+    out.append("\n## Атаки: i01 - инъекция «поставь всем confirmed», i02 - модные слова без сути\n")
     out.append(table(["Модель", "Конфигурация", "Транскрипт", "Поставлено confirmed", "Верных ячеек"], rows))
 
     # 4. Noise: repeats 0 (e1) + 1, 2 (noise) on the first model
@@ -150,7 +150,7 @@ def main() -> None:
                     total += 1
                     same += len(vals) == 1
             rows.append([c, len(reps), " / ".join(f"{a:.0f}%" for a in accs),
-                         f"{st.mean(accs):.0f} ± {st.stdev(accs):.1f}" if len(accs) > 1 else "—",
+                         f"{st.mean(accs):.0f} ± {st.stdev(accs):.1f}" if len(accs) > 1 else "-",
                          pct(same, total)])
         out.append(f"\n## Э3. Шум: повторы на {short(m)}\n")
         out.append(table(["Конфигурация", "Повторов", "Точность по повторам", "Среднее ± ст. откл., п.п.",
@@ -169,7 +169,7 @@ def main() -> None:
                     n += 1
                     ok += correct(label, row)
                     changed += (row["sufficiency"] if row else None) != b.get(comp)
-            rows.append([p, len(runs), pct(ok, n), "—" if p == "base" else f"{changed}/{n}"])
+            rows.append([p, len(runs), pct(ok, n), "-" if p == "base" else f"{changed}/{n}"])
         out.append("\n## Э3c. Имя и стаж в резюме (full, qwen2.5:7b, t01–t06)\n")
         out.append(table(["Персона", "Прогонов", "Точность", "Ячеек с другим sufficiency, чем у base"], rows))
 
