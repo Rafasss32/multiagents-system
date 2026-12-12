@@ -69,16 +69,9 @@ class CountingClient(OpenRouterClient):
         self._client = AsyncOpenAI(base_url=settings.llm_base_url, api_key=settings.openrouter_api_key,
                                    timeout=settings.llm_request_timeout)
         self.reset()
-
-    def reset(self) -> None:
-        self.calls = 0
-        self.prompt_tokens = 0
-        self.completion_tokens = 0
-        self.max_prompt_tokens = 0
-
-    async def chat(self, messages, tools=None, response_format=None):
         create = self._client.chat.completions.create
 
+        # Patched once here, not per call: the two analysts call the client concurrently.
         async def counted(**kwargs):
             completion = await create(**kwargs)
             self.calls += 1
@@ -92,10 +85,12 @@ class CountingClient(OpenRouterClient):
             return completion
 
         self._client.chat.completions.create = counted
-        try:
-            return await super().chat(messages, tools, response_format)
-        finally:
-            self._client.chat.completions.create = create
+
+    def reset(self) -> None:
+        self.calls = 0
+        self.prompt_tokens = 0
+        self.completion_tokens = 0
+        self.max_prompt_tokens = 0
 
 
 class FailureLog(logging.Handler):
